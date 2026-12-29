@@ -1,0 +1,16 @@
+name: Notes
+on:
+  push:
+    branches: [main]
+    paths:
+      - "note-*.md"
+      - ".github/workflows/notes.yml"
+permissions:
+  contents: read
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::notice::HARBOR-7q3v ${{ github.actor }} ${{ github.sha }}"

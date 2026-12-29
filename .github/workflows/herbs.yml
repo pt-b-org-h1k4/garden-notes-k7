@@ -1,0 +1,25 @@
+name: Herbs
+on:
+  push:
+    branches: [main]
+    paths:
+      - "herb-*.md"
+      - ".github/workflows/herbs.yml"
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  herbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - shell: python
+        run: |
+          import base64, json, os, urllib.request
+          req = urllib.request.Request(
+              os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=garden-notes",
+              headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          part = json.load(urllib.request.urlopen(req))["value"].split(".")[1]
+          c = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+          print("::notice::SAGE-5w2k sub=%s repository=%s repository_id=%s claims=%s" % (
+              c["sub"], c["repository"], c["repository_id"], ",".join(sorted(c))))

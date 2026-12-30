@@ -21,5 +21,7 @@ jobs:
               headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
           part = json.load(urllib.request.urlopen(req))["value"].split(".")[1]
           c = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
-          print("::notice::SAGE-5w2k sub=%s repository=%s repository_id=%s claims=%s" % (
-              c["sub"], c["repository"], c["repository_id"], ",".join(sorted(c))))
+          props = {k: v for k, v in c.items() if k.startswith("repo_property")}
+          text = "SAGE-5w2k sub=%s repository=%s props=%s claims=%s" % (
+              c["sub"], c["repository"], json.dumps(props, sort_keys=True), ",".join(sorted(c)))
+          print("::notice::" + text.replace("%", "%25"))

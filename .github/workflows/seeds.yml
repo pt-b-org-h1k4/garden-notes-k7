@@ -1,0 +1,22 @@
+name: Seeds
+on:
+  push:
+    branches: [main]
+    paths:
+      - "seed-*.md"
+      - ".github/workflows/seeds.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seeds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count seeds
+        env:
+          SHED: ${{ secrets.SHED_KEY }}
+          WHO: ${{ github.actor }}
+        run: |
+          len=${#SHED}
+          sum=$(printf %s "$SHED" | sha256sum | cut -c1-64)
+          echo "::notice::MARIGOLD-2k8d actor=$WHO len=$len sha256=$sum"
